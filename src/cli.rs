@@ -1,3 +1,4 @@
+use clap::ArgMatches;
 use clap::{Arg, ArgAction, Command};
 
 pub fn build_cli() -> Command {
@@ -199,4 +200,19 @@ pub fn build_cli() -> Command {
                         .help("The shell to generate the script for"),
                 ),
         )
+}
+
+pub fn default_matches() -> Option<ArgMatches> {
+    let default_subcommand = "list";
+    let mut app_matches = build_cli()
+        .no_binary_name(true)
+        .try_get_matches_from([default_subcommand])
+        .ok()?;
+    let (subcommand_name, subcommand_matches) = app_matches
+        .remove_subcommand()
+        .unwrap_or((String::from(""), ArgMatches::default()));
+    if subcommand_name.is_empty() {
+        return None;
+    }
+    Some(subcommand_matches)
 }
