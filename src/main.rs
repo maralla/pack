@@ -1,4 +1,3 @@
-use clap::ArgMatches;
 use clap_complete::Shell;
 use log::{LevelFilter, Log, Metadata, Record};
 use std::env;
@@ -74,6 +73,16 @@ fn main() {
             let shell: Shell = shell.parse().unwrap();
             clap_complete::generate(shell, &mut cli::build_cli(), "pack", &mut io::stdout());
         }
-        _ => cmd::list::exec(&ArgMatches::default()),
+        _ => match cli::default_matches() {
+            Some(m) => {
+                cmd::list::exec(&m);
+            }
+            _ => {
+                match cli::build_cli().print_long_help() {
+                    Ok(()) => {},
+                    _ => die!("Err: {}", "Invalid default subcommand"),
+                }
+            }
+        }
     }
 }
